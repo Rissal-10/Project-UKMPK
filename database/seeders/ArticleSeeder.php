@@ -82,7 +82,16 @@ class ArticleSeeder extends Seeder
         ];
 
         foreach ($articles as $article) {
+            $article['content'] = self::plainTextContent($article['content']);
             Article::create($article);
         }
+    }
+
+    private static function plainTextContent(string $html): string
+    {
+        $text = preg_replace('/<\/p>\s*<p>/i', "\n\n", $html);
+        $text = strip_tags($text);
+
+        return trim(preg_replace("/\n{3,}/", "\n\n", $text));
     }
 }

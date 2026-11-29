@@ -46,10 +46,10 @@
                                     <button type="submit" class="text-green-600 hover:text-green-800 text-xs" title="Setujui">Setujui</button>
                                 </form>
                             @endif
-                            <form action="{{ route('admin.comments.destroy', $comment) }}" method="POST" class="inline">
+                            <form action="{{ route('admin.comments.destroy', $comment) }}" method="POST" class="inline" data-confirm-delete data-item-type="komentar" data-item-name="{{ Str::limit($comment->body, 80) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-red-600 hover:text-red-800 text-xs" title="Hapus" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                                <button type="submit" class="text-red-600 hover:text-red-800 text-xs" title="Hapus">Hapus</button>
                             </form>
                         </div>
                     </td>

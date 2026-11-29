@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="bg-white rounded-lg shadow p-8 max-w-4xl">
-    <form action="{{ route('admin.articles.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+    <form id="article-form" action="{{ route('admin.articles.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
 
         <div>
@@ -41,6 +41,14 @@
         </div>
 
         <div>
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }}
+                       class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                <span class="text-sm font-medium text-gray-700">Jadikan berita utama (headline di beranda)</span>
+            </label>
+        </div>
+
+        <div>
             <label for="thumbnail" class="block text-sm font-medium text-gray-700 mb-2">Gambar Thumb nail</label>
             <input type="file" id="thumbnail" name="thumbnail" accept="image/*"
                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
@@ -49,9 +57,8 @@
         </div>
 
         <div>
-            <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Isi Artikel</label>
-            <textarea id="content" name="content" rows="12" required value="{{ old('content') }}"
-                      class="w-full px-4 py-2 border @error('content') border-red-500 @else border-gray-300 @enderror rounded-lg focus:outline-none focus:border-blue-500"></textarea>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Isi Artikel</label>
+            <x-rich-editor :value="old('content')" />
             @error('content')<p class="text-red-600 text-sm mt-1">{{ $message }}</p>@enderror
         </div>
 

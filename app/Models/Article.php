@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Support\GeneratesUniqueSlug;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class Article extends Model
 {
+    use GeneratesUniqueSlug;
+
     protected $fillable = [
         'title', 'slug', 'content', 'thumbnail',
         'status', 'is_featured', 'user_id', 'category_id'
@@ -20,13 +22,7 @@ class Article extends Model
     {
         static::creating(function ($article) {
             if (empty($article->slug)) {
-                $article->slug = Str::slug($article->title);
-            }
-        });
-
-        static::updating(function ($article) {
-            if ($article->isDirty('title') && empty($article->slug)) {
-                $article->slug = Str::slug($article->title);
+                $article->slug = static::generateUniqueSlug($article->title);
             }
         });
     }

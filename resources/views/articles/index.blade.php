@@ -3,127 +3,90 @@
 @section('title', 'Beranda')
 
 @section('content')
-<div class="space-y-12">
-    <!-- Featured Articles -->
-    @if($featured->count() > 0)
-    <section>
-        <h2 class="text-3xl font-bold mb-6">📌 Berita Unggulan</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach($featured as $article)
-            <article class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition">
-                @if($article->thumbnail)
-                    <img src="{{ asset('storage/' . $article->thumbnail) }}" alt="{{ $article->title }}"
-                         class="w-full h-48 object-cover">
-                @else
-                    <div class="w-full h-48 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-                        <span class="text-white text-4xl">📰</span>
-                    </div>
-                @endif
-                <div class="p-6">
-                    <a href="{{ route('articles.category', $article->category->slug) }}"
-                       class="inline-block px-3 py-1 bg-blue-100 text-blue-600 text-sm rounded-full mb-3">
-                        {{ $article->category->name }}
-                    </a>
-                    <h3 class="text-xl font-bold mb-2">
-                        <a href="{{ route('articles.show', $article->slug) }}" class="hover:text-blue-600">
-                            {{ $article->title }}
-                        </a>
+@php($lead = $headlines->first())
+
+<div class="space-y-10 md:space-y-14">
+    @if($lead)
+    {{-- BERITA UTAMA --}}
+    <section class="portal-reveal">
+        <h2 class="section-heading mb-5">Berita Utama</h2>
+        <div class="grid gap-6 lg:grid-cols-12 lg:gap-8">
+            <article class="card-hover lg:col-span-7">
+                <a href="{{ route('articles.show', $lead->slug) }}" class="portal-hero-thumb block overflow-hidden">
+                    <x-news-thumb :article="$lead" class="aspect-[16/10] lg:aspect-[16/9]" />
+                </a>
+                <div class="mt-4 md:mt-5">
+                    <a href="{{ route('articles.category', $lead->category->slug) }}" class="badge-category">{{ $lead->category->name }}</a>
+                    <h3 class="mt-2">
+                        <a href="{{ route('articles.show', $lead->slug) }}" class="news-title-lg hover:text-brand-600">{{ $lead->title }}</a>
                     </h3>
-                    <p class="text-gray-600 text-sm mb-4">
-                        {{ Str::limit(strip_tags($article->content), 100) }}
-                    </p>
-                    <div class="flex justify-between items-center text-xs text-gray-500">
-                        <span>{{ $article->user->name }}</span>
-                        <span>{{ $article->created_at->format('d M Y') }}</span>
-                    </div>
+                    <p class="mt-3 line-clamp-2 text-sm text-ink-500">{{ Str::limit(strip_tags($lead->content), 160) }}</p>
+                    <p class="mt-2 text-xs text-ink-500">{{ $lead->created_at->diffForHumans() }}</p>
                 </div>
             </article>
-            @endforeach
+
+            <aside class="space-y-5 lg:col-span-5">
+                @foreach($headlines->skip(1)->take(3) as $item)
+                <article class="card-hover flex gap-4 border-b border-neutral-100 pb-5 last:border-0 last:pb-0">
+                    <a href="{{ route('articles.show', $item->slug) }}" class="w-[140px] shrink-0 overflow-hidden">
+                        <x-news-thumb :article="$item" class="aspect-square h-[100px] w-full" />
+                    </a>
+                    <div class="min-w-0 flex-1">
+                        <a href="{{ route('articles.category', $item->category->slug) }}" class="badge-category-muted">{{ $item->category->name }}</a>
+                        <h4 class="mt-1 line-clamp-3 text-sm font-bold leading-snug">
+                            <a href="{{ route('articles.show', $item->slug) }}" class="news-title">{{ $item->title }}</a>
+                        </h4>
+                    </div>
+                </article>
+                @endforeach
+            </aside>
         </div>
     </section>
     @endif
 
-    <!-- Main Content with Sidebar -->
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        <!-- Articles -->
-        <div class="lg:col-span-3">
-            <h2 class="text-3xl font-bold mb-6">🔥 Berita Terbaru</h2>
-            <div class="space-y-6">
+    <div class="portal-reveal grid gap-10 lg:grid-cols-12 lg:gap-10">
+        {{-- TERBARU --}}
+        <section class="lg:col-span-8">
+            <div class="mb-5 flex items-end justify-between gap-4">
+                <h2 class="section-heading">Terbaru</h2>
+            </div>
+            <div class="grid gap-6 sm:grid-cols-2">
                 @forelse($articles as $article)
-                <article class="bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden">
-                    <div class="flex flex-col md:flex-row">
-                        @if($article->thumbnail)
-                            <img src="{{ asset('storage/' . $article->thumbnail) }}" alt="{{ $article->title }}"
-                                 class="w-full md:w-40 h-40 object-cover">
-                        @else
-                            <div class="w-full md:w-40 h-40 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-                                <span class="text-white text-3xl">📰</span>
-                            </div>
-                        @endif
-                        <div class="p-6 flex-1">
-                            <a href="{{ route('articles.category', $article->category->slug) }}"
-                               class="inline-block px-3 py-1 bg-blue-100 text-blue-600 text-xs rounded-full mb-2">
-                                {{ $article->category->name }}
-                            </a>
-                            <h3 class="text-2xl font-bold mb-2">
-                                <a href="{{ route('articles.show', $article->slug) }}" class="hover:text-blue-600">
-                                    {{ $article->title }}
-                                </a>
-                            </h3>
-                            <p class="text-gray-600 mb-4">
-                                {{ Str::limit(strip_tags($article->content), 150) }}
-                            </p>
-                            <div class="flex justify-between items-center text-sm text-gray-500">
-                                <span>{{ $article->user->name }}</span>
-                                <span>{{ $article->created_at->diffForHumans() }}</span>
-                            </div>
-                        </div>
+                <article class="portal-reveal card-hover group">
+                    <a href="{{ route('articles.show', $article->slug) }}" class="block overflow-hidden">
+                        <x-news-thumb :article="$article" />
+                    </a>
+                    <div class="pt-3">
+                        <a href="{{ route('articles.category', $article->category->slug) }}" class="badge-category">{{ $article->category->name }}</a>
+                        <h3 class="mt-1.5 line-clamp-3 text-base font-bold">
+                            <a href="{{ route('articles.show', $article->slug) }}" class="news-title">{{ $article->title }}</a>
+                        </h3>
+                        <p class="mt-1 text-xs text-ink-500">{{ $article->created_at->format('d M Y, H:i') }} WIB</p>
                     </div>
                 </article>
                 @empty
-                <p class="text-gray-500 text-center py-12">Tidak ada artikel yang dipublikasikan.</p>
+                <p class="col-span-2 py-12 text-center text-ink-500">Belum ada artikel.</p>
                 @endforelse
             </div>
+            <div class="mt-8 border-t border-neutral-200 pt-6">{{ $articles->links() }}</div>
+        </section>
 
-            <!-- Pagination -->
-            <div class="mt-8">
-                {{ $articles->links() }}
-            </div>
-        </div>
-
-        <!-- Sidebar -->
-        <aside class="lg:col-span-1">
-            <!-- Categories Widget -->
-            <div class="bg-white rounded-lg shadow p-6 mb-6">
-                <h3 class="text-lg font-bold mb-4">📂 Kategori</h3>
-                <ul class="space-y-2">
-                    @foreach($categories as $category)
-                    <li>
-                        <a href="{{ route('articles.category', $category->slug) }}"
-                           class="text-blue-600 hover:text-blue-800 text-sm">
-                            {{ $category->name }}
-                            <span class="text-gray-500">({{ $category->articles_count ?? 0 }})</span>
-                        </a>
-                    </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <!-- Popular Articles Widget -->
-            <div class="bg-white rounded-lg shadow p-6">
-                <h3 class="text-lg font-bold mb-4">⭐ Populer</h3>
-                <ul class="space-y-3">
-                    @foreach($articles->take(5) as $item)
-                    <li>
-                        <a href="{{ route('articles.show', $item->slug) }}"
-                           class="text-sm text-gray-700 hover:text-blue-600 line-clamp-2">
-                            {{ $item->title }}
-                        </a>
-                        <p class="text-xs text-gray-500 mt-1">{{ $item->created_at->format('d M Y') }}</p>
-                    </li>
-                    @endforeach
-                </ul>
-            </div>
+        {{-- TERPOPULER --}}
+        <aside class="lg:col-span-4">
+            <h2 class="section-heading mb-5">Terpopuler</h2>
+            <ol class="space-y-0 divide-y divide-neutral-100">
+                @foreach($popular as $index => $item)
+                <li class="card-hover flex gap-4 py-4 first:pt-0">
+                    <span class="popular-num w-10 shrink-0 pt-1 text-right">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                    <div class="min-w-0">
+                        <a href="{{ route('articles.category', $item->category->slug) }}" class="badge-category-muted">{{ $item->category->name }}</a>
+                        <h4 class="mt-1 line-clamp-3 text-sm font-bold leading-snug">
+                            <a href="{{ route('articles.show', $item->slug) }}" class="news-title">{{ $item->title }}</a>
+                        </h4>
+                    </div>
+                </li>
+                @endforeach
+            </ol>
         </aside>
     </div>
 </div>

@@ -42,10 +42,10 @@
                 <td class="px-6 py-4 text-sm text-gray-600">{{ $article->created_at->format('d M Y') }}</td>
                 <td class="px-6 py-4 text-sm space-x-2">
                     <a href="{{ route('admin.articles.edit', $article) }}" class="text-blue-600 hover:text-blue-800">Edit</a>
-                    <form action="{{ route('admin.articles.destroy', $article) }}" method="POST" class="inline">
+                    <form action="{{ route('admin.articles.destroy', $article) }}" method="POST" class="inline" data-confirm-delete data-item-type="artikel" data-item-name="{{ $article->title }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                        <button type="submit" class="text-red-600 hover:text-red-800">Hapus</button>
                     </form>
                 </td>
             </tr>

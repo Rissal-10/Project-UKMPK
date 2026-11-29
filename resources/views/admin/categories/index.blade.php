@@ -32,10 +32,10 @@
                 </td>
                 <td class="px-6 py-4 text-sm space-x-2">
                     <a href="{{ route('admin.categories.edit', $category) }}" class="text-blue-600 hover:text-blue-800">Edit</a>
-                    <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="inline">
+                    <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="inline" data-confirm-delete data-item-type="kategori" data-item-name="{{ $category->name }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                        <button type="submit" class="text-red-600 hover:text-red-800">Hapus</button>
                     </form>
                 </td>
             </tr>

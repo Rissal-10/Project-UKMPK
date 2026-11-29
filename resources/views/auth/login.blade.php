@@ -1,51 +1,38 @@
-@extends('layouts.app')
+@extends('layouts.guest')
 
-@section('title', 'Login')
+@section('title', 'Masuk Admin / Editor')
 
 @section('content')
-<div class="flex justify-center items-center min-h-screen">
-    <div class="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">
-        <div class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-blue-600 mb-2">📰 Berita News</h1>
-            <p class="text-gray-600">Panel Admin</p>
+<div class="w-full max-w-md">
+    <div class="border border-neutral-200 bg-white p-8 shadow-lg">
+        <div class="mb-8 flex flex-col items-center text-center">
+            <x-ukmpk-logo size="lg" class="mb-4" />
+            <h1 class="text-sm font-bold uppercase tracking-widest text-ink-900">Masuk Redaksi</h1>
+            <p class="mt-2 max-w-xs text-sm text-ink-500">Admin dan editor mengelola artikel, kategori, serta komentar.</p>
         </div>
 
-        <form action="{{ route('login') }}" method="POST" class="space-y-6">
+        <form action="{{ route('login') }}" method="POST" class="space-y-5">
             @csrf
-
             <div>
-                <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
-                <input type="text" id="username" name="username" required autofocus
-                       value="{{ old('username') }}"
-                       class="w-full px-4 py-2 border @error('username') border-red-500 @else border-gray-300 @enderror rounded-lg focus:outline-none focus:border-blue-500">
-                @error('username')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                @enderror
+                <label for="username" class="mb-1 block text-xs font-bold uppercase tracking-wide text-ink-500">Username</label>
+                <input type="text" id="username" name="username" required autofocus value="{{ old('username') }}"
+                       class="input-field @error('username') border-brand-500 @enderror">
+                @error('username')<p class="mt-1 text-sm text-brand-600">{{ $message }}</p>@enderror
             </div>
-
             <div>
-                <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
-                <input type="password" id="password" name="password" required
-                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
-                @error('password')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                @enderror
+                <label for="password" class="mb-1 block text-xs font-bold uppercase tracking-wide text-ink-500">Password</label>
+                <input type="password" id="password" name="password" required class="input-field">
+                @error('password')<p class="mt-1 text-sm text-brand-600">{{ $message }}</p>@enderror
             </div>
-
-            <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
-                Login
-            </button>
+            <button type="submit" class="btn-primary w-full py-3">Masuk</button>
         </form>
 
-        <div class="mt-6 p-4 bg-blue-50 rounded-lg text-sm text-gray-600">
-            <p class="font-medium mb-2">Demo Credentials:</p>
-            <p><strong>Admin:</strong> username: admin | password: admin123</p>
-            <p><strong>Editor:</strong> username: editor | password: editor123</p>
+        @if(app()->environment('local'))
+        <div class="mt-6 border-l-2 border-brand-600 bg-neutral-50 p-4 text-xs text-ink-600">
+            <p class="font-bold uppercase tracking-wide text-ink-900">Lingkungan lokal</p>
+            <p class="mt-2">Akun demo dari seeder: <strong>admin</strong> / <strong>editor</strong> (lihat <code class="text-xs">DatabaseSeeder</code>).</p>
         </div>
-
-        <div class="mt-4 text-center">
-            <a href="/" class="text-blue-600 hover:text-blue-800 text-sm">Kembali ke Beranda</a>
-        </div>
+        @endif
     </div>
 </div>
 @endsection

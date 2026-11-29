@@ -9,6 +9,58 @@ use Illuminate\Http\Request;
 
 class ArticleController extends Controller
 {
+    public function index()
+    {
+        $categories = Category::withCount(['articles' => function ($q) {
+            $q->where('status', 'published');
+        }])->orderBy('name')->get();
+
+        $headlines = Article::with(['category', 'user'])
+            ->published()
+            ->featured()
+            ->latest()
+            ->take(4)
+            ->get();
+
+        if ($headlines->count() < 4) {
+            $excludeIds = $headlines->pluck('id');
+            $headlines = $headlines->concat(
+                Article::with(['category', 'user'])
+                    ->published()
+                    ->when($excludeIds->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $excludeIds))
+                    ->latest()
+                    ->take(4 - $headlines->count())
+                    ->get()
+            );
+        }
+
+        $popular = Article::with(['category', 'user'])
+            ->published()
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $articles = Article::with(['category', 'user'])
+            ->published()
+            ->latest()
+            ->paginate(12);
+
+        return view('articles.index', compact('categories', 'headlines', 'popular', 'articles'));
+    }
+
+    public function category($slug)
+    {
+        $category = Category::where('slug', $slug)->firstOrFail();
+
+        $articles = Article::with(['category', 'user'])
+            ->published()
+            ->where('category_id', $category->id)
+            ->latest()
+            ->paginate(12);
+
+        return view('articles.category', compact('category', 'articles'));
+    }
+
     public function show($slug)
     {
         $article = Article::with(['category', 'user', 'approvedComments'])
@@ -21,15 +73,19 @@ class ArticleController extends Controller
             ->where('category_id', $article->category_id)
             ->where('id', '!=', $article->id)
             ->latest()
-            ->take(4)
+            ->take(5)
             ->get();
 
-        return view('articles.show', compact('article', 'relatedArticles'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('articles.show', compact('article', 'relatedArticles', 'categories'));
     }
 
-    public function storeComment(Request $request, $slug)
+    public function storeComment(Request $request, Article $article)
     {
-        $article = Article::published()->where('slug', $slug)->firstOrFail();
+        if ($article->status !== 'published') {
+            abort(404);
+        }
 
         $request->validate([
             'name' => 'required|string|max:100',
@@ -52,22 +108,5 @@ class ArticleController extends Controller
         ]);
 
         return back()->with('success', 'Komentar berhasil dikirim! Komentar Anda sedang menunggu moderasi.');
-    }
-
-    public function byCategory($slug)
-    {
-        $category = Category::where('slug', $slug)->firstOrFail();
-
-        $articles = Article::with(['category', 'user'])
-            ->published()
-            ->where('category_id', $category->id)
-            ->latest()
-            ->paginate(12);
-
-        $allCategories = Category::withCount(['articles' => function ($q) {
-            $q->where('status', 'published');
-        }])->get();
-
-        return view('categories.show', compact('category', 'articles', 'allCategories'));
     }
 }

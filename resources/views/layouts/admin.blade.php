@@ -1,17 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title') - Admin Panel</title>
+    <title>@yield('title') - Admin UKMPK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
-<body class="bg-gray-100">
+<body class="bg-slate-100 font-sans antialiased">
     <div class="flex">
         <!-- Sidebar -->
-        <nav class="w-64 bg-gray-800 text-white min-h-screen">
-            <div class="p-6">
-                <h1 class="text-2xl font-bold">📰 Admin</h1>
+        <nav class="w-64 bg-nav text-white min-h-screen">
+            <div class="border-b border-gray-700 p-6">
+                <a href="{{ route('articles.index') }}" class="block">
+                    <x-ukmpk-logo size="sm" class="mx-auto opacity-95" />
+                </a>
+                <p class="mt-3 text-center text-xs font-bold uppercase tracking-widest text-white">Panel Admin</p>
+                <a href="{{ route('articles.index') }}" class="mt-2 block text-center text-xs text-gray-400 hover:text-white">&larr; Lihat situs</a>
             </div>
             <ul class="space-y-2 px-4">
                 <li>
@@ -92,5 +100,8 @@
             </div>
         </div>
     </div>
+    @stack('scripts')
+    <x-delete-confirm-modal />
+    @stack('modals')
 </body>
 </html>
